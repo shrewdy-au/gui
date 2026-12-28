@@ -38,7 +38,6 @@ async function outside() {
       port,
       enabled: () => true,
       token: () => token,
-      signedIn: () => true,
       target: () => null,
       targetById: () => null,
       openTargets: () => [],

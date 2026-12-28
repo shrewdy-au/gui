@@ -16,15 +16,12 @@ import { track } from './analytics'
 import type { SignInResult } from './analytics-queue'
 import { replaceFile } from './atomic-file'
 import { openExternal } from './desktop-open'
-import { officialBuild } from './official-build'
-import { getPrefs, setPrefs } from './prefs'
 import { NO_KEYRING, secureStorageProblem } from './secure-storage'
 
 declare const __GUI_ACCOUNTS_URL__: string
 
 /**
- * `change`: signed in or out, or continuing without an account. Main opens what waited for it,
- * and tells the pages.
+ * `change`: signed in or out. Main tells the pages.
  */
 export const accountEvents = new EventEmitter<{ change: [] }>()
 
@@ -72,28 +69,15 @@ function configured() {
 }
 
 /**
- * Read from Gui's files alone, so the start screen knows at once and without a Keychain prompt.
- * Only official releases ask for an account, until the user continues without one; a build from
- * source can still sign in from Settings. Unpackaged builds started with GUI_ACCOUNT_REQUIRED=1
- * (the account tests) ask too.
+ * Read from Gui's files alone, without a Keychain prompt. No build asks for an account: the user
+ * signs in from Settings, to connect GitHub.
  */
 export function accountState(): AccountState {
-  const service = configured()
   return {
-    configured: service,
-    required:
-      service &&
-      (officialBuild || (!app.isPackaged && process.env.GUI_ACCOUNT_REQUIRED === '1')) &&
-      !getPrefs().withoutAccount,
+    configured: configured(),
     signedIn: sessionInMemory !== null || existsSync(sessionFile()),
     note: noKeyring ? NO_KEYRING : null,
   }
-}
-
-/** Whether Gui waits for the user to sign in, or continue without, before opening projects. */
-export function mustSignIn() {
-  const state = accountState()
-  return state.required && !state.signedIn
 }
 
 export async function savedSession(): Promise<string | null> {
@@ -441,14 +425,4 @@ export async function cancelSignIn() {
   cancelling.abort()
   cancelling = new AbortController()
   await endAttempt()
-}
-
-/**
- * Gui opens without an account, now and from then on; Settings → Account still signs in. This
- * is the way in where the service can't be reached, so nothing here waits for it.
- */
-export function continueWithoutAccount() {
-  setPrefs({ withoutAccount: true })
-  accountEvents.emit('change')
-  void cancelSignIn()
 }

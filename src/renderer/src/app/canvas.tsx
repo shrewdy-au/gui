@@ -76,7 +76,6 @@ import { displayPath, PathText } from '../lib/path-text'
 import { Banner, Card, GroupLabel, List, ListRow, Message } from '../lib/surface'
 import { timeAgo } from '../lib/time'
 import { Button, Code, IconButton, SegmentedControl, TIGHT_HIT_AREA } from '../lib/ui'
-import { needsSignIn, useAccount } from '../lib/use-account'
 import { useAction } from '../settings/use-action'
 import { DeviceFrame } from './device-frame'
 import { DeviceScreen } from './device-screen'
@@ -86,7 +85,6 @@ import { useMorphDrawsFrame } from './layout-morph'
 import { Rulers } from './rulers'
 import { appUp, crashed, stoppedOutside, turnRunning } from './server-status'
 import { useStillsShown } from './sheet-stills'
-import { SignIn } from './sign-in'
 import { DetailPair, StartRow, StartRows } from './start-row'
 import { focusAddressBar } from './toolbar'
 
@@ -300,7 +298,7 @@ const OverStill = createContext(false)
 /**
  * Where a message on the canvas stands: the middle of it while it fits, its text still starting
  * at the left, and scrolling from the top in a short window, fading at the edge where there's
- * more. `roomy`: the start screen's, sign-in's and an outside agent's question, alone in the
+ * more. `roomy`: the start screen's and an outside agent's question, alone in the
  * window, kept clear of its title bar above and as far from the bottom. With no message (the app
  * is on screen) it has no fade, which would be painted again at every size of a window resized.
  */
@@ -1923,10 +1921,6 @@ function ProjectForm({
  * will do the work, and once there are any, recent chats and projects.
  */
 function EmptyState({ state }: { state: WindowState }) {
-  const account = useAccount()
-  // Signing in, or continuing without, comes first; projects asked for meanwhile open after.
-  if (!account) return null
-  if (needsSignIn(account)) return <SignIn note={account.note} />
   if (state.openRequest) return <OpenRequestCard request={state.openRequest} home={state.home} />
   return <StartScreen state={state} />
 }

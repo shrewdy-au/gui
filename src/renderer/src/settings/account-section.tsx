@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import type { AccountProfile } from '../../../shared/account'
 import { SYSTEM_NAME } from '../../../shared/platform'
 import type { SettingsState } from '../../../shared/types'
-import { SignInError } from '../app/sign-in'
 import { Button } from '../components/ui/button'
 import { Switch } from '../components/ui/switch'
 import { gui } from '../lib/api'
@@ -15,6 +14,21 @@ import { SettingsGroup, withoutTryAgain } from './settings-group'
 
 /** Said when the user closes the browser sign-in themselves: not an error. */
 const SIGN_IN_CANCELLED = 'Sign-in was cancelled.'
+
+/** A usegui.com help page that main's words end with (secure-storage.ts `KEYRING_HELP`). */
+const HELP = /(https:\/\/usegui\.com\/\S*[^\s.,])/
+
+/** Main's words, with the help page they name as a link. */
+function WithHelp({ message }: { message: string }) {
+  const [before, help, after] = message.split(HELP)
+  return (
+    <>
+      {before}
+      {help && <Link href={help}>{help.replace('https://', '')}</Link>}
+      {after}
+    </>
+  )
+}
 
 /**
  * Settings → Account: the Gui account (who's signed in and the product-update emails, one
@@ -76,10 +90,9 @@ type Profile =
   | { kind: 'failed'; message: string }
 
 /**
- * Who's signed in, the product-update emails, and signing out, after which the start screen
- * asks again (unless the user continued without an account): one block of rows without a
+ * Who's signed in, the product-update emails, and signing out: one block of rows without a
  * heading, the account's row naming it. Loading, signed out, waiting for the browser and a
- * failure are that row with other words. Signed out, it signs in from here too.
+ * failure are that row with other words. Signed out, it signs in from here.
  */
 function AccountDetails() {
   const state = useAccount()
@@ -151,6 +164,7 @@ function AccountDetails() {
       <SignedOut
         // A saved session the account service no longer accepts.
         expired={signedIn}
+        note={state.note}
       />
     )
 
@@ -220,8 +234,11 @@ function AccountDetails() {
   )
 }
 
-/** Signed out: sign in here, in the browser, as the start screen does. */
-function SignedOut({ expired }: { expired: boolean }) {
+/**
+ * Signed out: sign in here, in the browser (WorkOS AuthKit). `note`: why the sign-in won't be
+ * kept, once main knows (`AccountState`).
+ */
+function SignedOut({ expired, note }: { expired: boolean; note: string | null }) {
   const [waiting, setWaiting] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -242,6 +259,12 @@ function SignedOut({ expired }: { expired: boolean }) {
     void gui.cancelAccountSignIn().catch(() => undefined)
   }
 
+  const keyringNote = note && (
+    <p className="text-pretty text-small text-muted">
+      <WithHelp message={note} />
+    </p>
+  )
+
   return (
     <List>
       {waiting ? (
@@ -256,7 +279,9 @@ function SignedOut({ expired }: { expired: boolean }) {
               </Button>
             </>
           }
-        />
+        >
+          {keyringNote}
+        </ListItem>
       ) : (
         <ListItem
           heading={expired ? 'Sign in again' : 'You’re signed out'}
@@ -271,7 +296,12 @@ function SignedOut({ expired }: { expired: boolean }) {
             </Button>
           }
         >
-          {error && <SignInError message={error} />}
+          {error && (
+            <InlineError>
+              <WithHelp message={error} />
+            </InlineError>
+          )}
+          {keyringNote}
         </ListItem>
       )}
     </List>

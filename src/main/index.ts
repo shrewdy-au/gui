@@ -91,7 +91,7 @@ import {
   viewportPreset,
 } from '../shared/types'
 import { isVoiceAction, isVoiceCaptureFailure } from '../shared/voice'
-import { accountEvents, accountState, getAccount, mustSignIn } from './account'
+import { accountEvents, accountState, getAccount } from './account'
 import { registerAccountIpc } from './account-ipc'
 import { killStoppedAgents } from './agent'
 import { agentHealth } from './agent-status'
@@ -363,14 +363,6 @@ async function tellDriveSilent(target: ProjectWindow | undefined, root: string) 
  * opens again in another tab, so a monorepo can run two of its apps side by side.
  */
 async function openProjectIn(target: ProjectWindow | undefined, root: string, into?: ProjectTab) {
-  // The start screen asks for an account first, and the folder opens after.
-  if (mustSignIn()) {
-    waitingForAccount.push({ target, root })
-    const tab = tabToOpenIn(target, into)
-    const win = allWindows().find((win) => win.tabs.includes(tab))
-    if (win) focusWindow(win.win, { steal: true })
-    return
-  }
   const look = await lookAtFolder(root)
   if (look === 'silent') return tellDriveSilent(target, root)
   // A folder holding a canvas.json is a canvas, wherever it is (inside a project's repo too),
@@ -479,19 +471,14 @@ const outsideOpener: OutsideOpener = {
     }),
 }
 
-/** Folders asked for while the start screen asks for an account, in order. */
-const waitingForAccount: { target: ProjectWindow | undefined; root: string }[] = []
-
-/** Tells Gui's own pages, and opens what waited once Gui has an account or goes without. */
+/** Tells Gui's own pages. */
 function onAccountChange() {
   const state = accountState()
   for (const win of BrowserWindow.getAllWindows())
     if (!win.isDestroyed()) win.webContents.send(Events.account, state)
-  if (mustSignIn()) return
   // Back from the browser: Gui comes to the front, where the user left it.
   const win = lastFocusedWindow()
   if (state.signedIn && win) focusWindow(win.win, { steal: true })
-  for (const { target, root } of waitingForAccount.splice(0)) openSafely(target, root)
 }
 
 /**
@@ -614,7 +601,6 @@ async function openBoardIn(target: ProjectWindow | undefined, id: string, into?:
  * keep their own layout.
  */
 async function openCanvasAt(target: ProjectWindow | undefined, root: string, into?: ProjectTab) {
-  if (mustSignIn()) return
   const open = allTabs().find((tab) => tab.projectRoot === root)
   const shown = open && allWindows().find((win) => win.tabs.includes(open))
   if (open && shown) {
@@ -657,7 +643,6 @@ const notACanvas = (path: string) =>
  * canvas Gui didn't make, the agent starts in it only once the user agrees (`confirmCanvas`).
  */
 async function openExistingCanvas(target: ProjectWindow) {
-  if (mustSignIn()) return
   const tab = target.activeTab
   const project = tab.boardSession ? null : tab.projectRoot
   const options = {
@@ -709,7 +694,6 @@ async function canvasGone(target: ProjectWindow | undefined, id: string, root: s
  * click away, and stays the default once chosen.
  */
 async function newBoard(target: ProjectWindow | undefined) {
-  if (mustSignIn()) return
   try {
     await mkdir(boardsDir(), { recursive: true, mode: 0o700 })
     const last = getPrefs().canvasFolder
@@ -833,8 +817,6 @@ async function showRecentBoardMenu(win: ProjectWindow, id: string, at?: { x: num
  * second dev server.
  */
 async function openOrShow(root: string, target = focusedWindow()) {
-  // It opens once Gui has an account or goes without.
-  if (mustSignIn()) return openSafely(windowInFront(target), root)
   const look = await lookAtFolder(root)
   if (look === 'silent') return tellDriveSilent(windowInFront(target), root)
   const canvas = await canvasIn(root)
@@ -2988,8 +2970,8 @@ if (!app.requestSingleInstanceLock()) {
       if (BrowserWindow.getAllWindows().length === 0) createWindow()
     })
     const win = createWindow()
-    // A session the service no longer knows (signed out elsewhere, deleted) asks for sign-in
-    // again. Offline, Gui stays signed in.
+    // A session the service no longer knows (signed out elsewhere, deleted) is signed out here
+    // too. Offline, Gui stays signed in.
     if (accountState().signedIn) void getAccount().catch(() => undefined)
     // In use: the default new chats start on, or an open tab's chat's own agent.
     agentHealth.inUse = (id) =>

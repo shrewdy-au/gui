@@ -585,7 +585,6 @@ describe('Outside MCP security guard (#9 #8): *.ts.net requires verified tailnet
         port,
         enabled: () => true,
         token: () => token,
-        signedIn: () => true,
         target: () => null,
         tailscaleHost: () => null,
         opener,

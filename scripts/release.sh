@@ -96,7 +96,7 @@ esac
 echo "Releasing Gui $version ($channel channel)…"
 bun run check
 rm -rf release
-# Official: asks for a Gui account, takes updates and sends crash reports (official-build.ts).
+# Official: takes updates and sends crash reports (official-build.ts).
 GUI_OFFICIAL_BUILD=1 bun run build
 # electron-builder signs and notarizes both apps (arm64 and x64); it doesn't publish (that's below).
 bunx --bun electron-builder --mac --publish never

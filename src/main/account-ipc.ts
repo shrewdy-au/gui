@@ -3,7 +3,6 @@ import { Invoke } from '../shared/ipc'
 import {
   accountState,
   cancelSignIn,
-  continueWithoutAccount,
   getAccount,
   setAccountUpdates,
   signIn,
@@ -25,7 +24,6 @@ export function registerAccountIpc(
   handleRequest(Invoke.accountProfile, appRequest, () => getAccount())
   handleRequest(Invoke.accountSignIn, appRequest, () => signIn())
   handleRequest(Invoke.accountCancel, appRequest, () => cancelSignIn())
-  handleRequest(Invoke.accountSkip, appRequest, () => continueWithoutAccount())
   handleRequest(Invoke.accountSignOut, appRequest, () => signOut())
   handleRequest(
     Invoke.accountUpdates,
