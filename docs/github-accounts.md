@@ -6,7 +6,7 @@ The project owner has created the GitHub App and D1 database. Worker code, datab
 
 ## User journey
 
-1. Sign in to Gui from the start screen, or choose **Continue without signing in** there and sign in later from **Settings → Account**. Only connecting GitHub (steps 2 to 4) needs the account.
+1. Open Gui and work: it never asks for an account. To connect GitHub, sign in from **Settings → Account**. Only connecting GitHub (steps 2 to 4) needs the account.
 2. To browse GitHub repositories, click **Connect GitHub** in the start screen's **Clone…** form or in **Settings → Connect → GitHub**, then authorize Gui in your browser. Cancelling or denying leaves local projects working.
 3. Gui displays the connected GitHub name and handle. Product-update email preferences live in **Settings → Account**.
 4. Click **Choose on GitHub** to install the GitHub App on selected repositories. The **Clone…** list refreshes when Gui regains focus.

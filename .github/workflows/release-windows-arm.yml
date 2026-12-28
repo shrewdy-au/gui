@@ -56,7 +56,7 @@ jobs:
       # ARM's speech engine as well as what this x64 machine builds with.
       - run: bun install --frozen-lockfile --cpu x64 --cpu arm64
 
-      # Official: asks for a Gui account, takes updates and sends crash reports
+      # Official: takes updates and sends crash reports
       # (src/main/official-build.ts).
       - name: Build
         env:

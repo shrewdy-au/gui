@@ -1,11 +1,11 @@
-/** The site's help for setting up a keyring on Linux; the sign-in screens show it as a link. */
+/** The site's help for setting up a keyring on Linux; Settings → Account shows it as a link. */
 export const KEYRING_HELP = 'https://usegui.com/docs#linux-keyring'
 
 /**
- * What the sign-in screen says on Linux with no keyring, where Gui signs in all the same and
+ * What Settings → Account says on Linux with no keyring, where Gui signs in all the same and
  * keeps the session in memory until it quits (account.ts).
  */
-export const NO_KEYRING = `Gui can’t keep you signed in without a keyring, so it asks each time it opens. Help: ${KEYRING_HELP}`
+export const NO_KEYRING = `Gui can’t keep you signed in without a keyring, so you’ll have to sign in again each time it opens. Help: ${KEYRING_HELP}`
 
 /**
  * Why the session can't be kept safely on this machine, or null when it can. On Linux,

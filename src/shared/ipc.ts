@@ -73,7 +73,6 @@ export const Invoke = {
   accountProfile: 'account:profile',
   accountSignIn: 'account:sign-in',
   accountCancel: 'account:cancel',
-  accountSkip: 'account:skip',
   accountSignOut: 'account:sign-out',
   accountUpdates: 'account:updates',
   githubState: 'github:state',
@@ -488,8 +487,6 @@ export interface GuiApi {
    */
   accountSignIn(): Promise<void>
   cancelAccountSignIn(): Promise<void>
-  /** Gui opens without an account, now and from then on. Ends a sign-in under way. */
-  continueWithoutAccount(): Promise<void>
   signOutAccount(): Promise<void>
   setAccountUpdates(updates: boolean): Promise<void>
   /** True bypasses the short-lived listing cache for an explicit refresh. */

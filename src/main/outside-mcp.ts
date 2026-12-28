@@ -963,8 +963,6 @@ export interface OutsideServerOptions {
   enabled: () => boolean
   /** The token callers must send; null lets none in */
   token: () => string | null
-  /** Only while the user is signed in to Gui (where Gui requires an account) */
-  signedIn: () => boolean
   /** The opening in the focused Gui window, looked up as each call comes in */
   target: () => OutsideTarget | null
   /** Look up any open tab by its `tabId` without changing focus */
@@ -998,8 +996,6 @@ export interface RunningOutsideServer {
   /** Whether a call is still being answered */
   busy(): boolean
 }
-
-const SIGN_IN = 'Sign in to Gui to use its tools.'
 
 function equalConstantTime(a: string, b: string): boolean {
   const left = Buffer.from(a)
@@ -1085,14 +1081,6 @@ export async function startOutsideMcpServer(
       )
     if (!bearerAuthorized && !tailscaleUserAuthorized) {
       res.writeHead(401).end()
-      return
-    }
-    if (!options.signedIn()) {
-      res
-        .writeHead(401, { 'content-type': 'application/json' })
-        .end(
-          JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32001, message: SIGN_IN } }),
-        )
       return
     }
     const remoteRequest =

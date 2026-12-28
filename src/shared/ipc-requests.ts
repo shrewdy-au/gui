@@ -20,7 +20,6 @@ export interface AllIpcRequests {
   [Invoke.accountProfile]: Contract<'getAccountProfile'>
   [Invoke.accountSignIn]: Contract<'accountSignIn'>
   [Invoke.accountCancel]: Contract<'cancelAccountSignIn'>
-  [Invoke.accountSkip]: Contract<'continueWithoutAccount'>
   [Invoke.accountSignOut]: Contract<'signOutAccount'>
   [Invoke.accountUpdates]: Contract<'setAccountUpdates'>
   [Invoke.githubState]: Contract<'getGitHub'>
@@ -88,7 +87,6 @@ export interface IpcRequests {
   [Invoke.accountProfile]: Contract<'getAccountProfile'>
   [Invoke.accountSignIn]: Contract<'accountSignIn'>
   [Invoke.accountCancel]: Contract<'cancelAccountSignIn'>
-  [Invoke.accountSkip]: Contract<'continueWithoutAccount'>
   [Invoke.accountSignOut]: Contract<'signOutAccount'>
   [Invoke.accountUpdates]: Contract<'setAccountUpdates'>
   [Invoke.githubState]: Contract<'getGitHub'>

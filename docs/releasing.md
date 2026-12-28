@@ -1,6 +1,6 @@
 # Packaging and releases
 
-Builds from source are yours: they do not ask for a Gui account (you can still sign in from **Settings → Account** to connect GitHub), do not check usegui.com for updates, and never send crash reports. Only official builds produced by `bun run release` enable those (`src/main/official-build.ts`).
+Builds from source are yours: they do not check usegui.com for updates and never send crash reports. Only official builds produced by `bun run release` enable those (`src/main/official-build.ts`).
 
 ## Packaging locally
 

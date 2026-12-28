@@ -1,6 +1,6 @@
 # Gui accounts
 
-Gui asks for an account before it opens a project, but people can continue without one; only connecting GitHub needs it. They sign in on WorkOS AuthKit's hosted page, which offers Google, GitHub or email; which of these appear, and the page's look, are set in the WorkOS dashboard. The worker turns the WorkOS user into a Gui account, so a verified email that matches an existing account joins it (that's how GitHub users from before keep their accounts). GitHub can also be connected to an account for cloning; that's Gui's own GitHub App, separate from signing in with GitHub. The service stores the name, the email, and a product-update choice that starts on for new accounts with an email, as the terms say.
+A Gui account is optional: only connecting GitHub needs it. People sign in from **Settings → Account**, on WorkOS AuthKit's hosted page, which offers Google, GitHub or email; which of these appear, and the page's look, are set in the WorkOS dashboard. The worker turns the WorkOS user into a Gui account, so a verified email that matches an existing account joins it (that's how GitHub users from before keep their accounts). GitHub can also be connected to an account for cloning; that's Gui's own GitHub App, separate from signing in with GitHub. The service stores the name, the email, and a product-update choice that starts on for new accounts with an email, as the terms say.
 
 ## Sign-in flow
 
@@ -53,7 +53,7 @@ bun run dev
 GUI_ACCOUNTS_URL=http://127.0.0.1:8787 bun run dev
 ```
 
-Unpackaged builds started with `GUI_ACCOUNT_REQUIRED=0` skip sign-in (used by e2e tests other than `e2e/account.spec.ts`). Users authorize in the browser and install the app on chosen repositories; organization approval or SSO can delay listing until refreshed. Gui lists only repositories accessible to both the user and the app.
+Users authorize in the browser and install the app on chosen repositories; organization approval or SSO can delay listing until refreshed. Gui lists only repositories accessible to both the user and the app.
 
 ## Production deployment
 

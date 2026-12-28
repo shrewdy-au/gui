@@ -24,7 +24,6 @@ const test = base.extend<{ app: ElectronApplication; chrome: Page }>({
       GUI_AGENT_SWEEP: '0',
       ...agentHomes(profile),
       GUI_E2E_BACKGROUND: '1',
-      GUI_ACCOUNT_REQUIRED: '0',
     })
     const app = await electron.launch({
       executablePath: electronExecutable(),

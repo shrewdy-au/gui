@@ -85,7 +85,7 @@ jobs:
 
       - run: bun run check
 
-      # Official: asks for a Gui account, takes updates and sends crash reports
+      # Official: takes updates and sends crash reports
       # (src/main/official-build.ts), as scripts/release.sh builds the Mac app.
       - name: Build
         run: GUI_OFFICIAL_BUILD=1 bun run build

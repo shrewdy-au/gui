@@ -58,7 +58,7 @@ Read [docs/security.md](docs/security.md) for the full security model, or [SECUR
 
 ## Build from source
 
-Source builds do not ask for a Gui account, do not auto-update, and never send crash reports or usage data.
+Source builds do not auto-update and never send crash reports or usage data.
 
 You need [Bun](https://bun.sh) 1.4+, git, and at least one supported agent:
 

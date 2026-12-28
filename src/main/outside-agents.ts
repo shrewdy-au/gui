@@ -9,7 +9,6 @@ import {
   tailscaleServeOffCommand,
 } from '../shared/outside-setup'
 import type { OutsideAgentsState, OutsideClient } from '../shared/types'
-import { mustSignIn } from './account'
 import { writeFileAtomic } from './atomic-file'
 import {
   noOpenTab,
@@ -350,7 +349,6 @@ async function startListener() {
       signal: start.signal,
       enabled: outsideEnabled,
       token: () => (tokenUpdate ? null : token),
-      signedIn: () => !mustSignIn(),
       target: focusedTarget,
       targetById,
       openTargets,

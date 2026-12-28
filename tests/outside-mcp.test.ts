@@ -60,7 +60,6 @@ interface Harness {
   serveSecret: string | null
   enabled: boolean
   host: string
-  signedIn: boolean
   token: string | null
   closeTab?: (tabId: string) => { ok: true; name: string } | { ok: false; error: string }
   opener: OutsideOpener
@@ -89,7 +88,6 @@ async function start(initial: Partial<Harness> = {}) {
     serveSecret: null,
     enabled: true,
     host: 'test-mac.local',
-    signedIn: true,
     token: TOKEN,
     opener: NO_OPENER,
     ...initial,
@@ -104,7 +102,6 @@ async function start(initial: Partial<Harness> = {}) {
       port: harness.port,
       enabled: () => harness.enabled,
       token: () => harness.token,
-      signedIn: () => harness.signedIn,
       target: () => harness.target,
       targetById: (tabId) => allTabs().find((each) => each.tabId === tabId) ?? null,
       openTargets: (): OpenOutsideTab[] =>
@@ -359,11 +356,6 @@ test('only the token from Settings gets in, at /mcp, by POST, while signed in', 
   expect((await post(harness, 'tools/list', {}, { auth: 'Bearer ' })).status).toBe(401)
   harness.token = TOKEN
 
-  harness.signedIn = false
-  const signedOut = await post(harness, 'tools/list')
-  expect(signedOut.status).toBe(401)
-  expect((await signedOut.json()).error.message).toBe('Sign in to Gui to use its tools.')
-  harness.signedIn = true
   harness.enabled = false
   expect((await post(harness, 'tools/list')).status).toBe(403)
 })
@@ -402,7 +394,6 @@ test('a port already taken is reported, not swapped for another', async () => {
       port: harness.port,
       enabled: () => true,
       token: () => TOKEN,
-      signedIn: () => true,
       target: () => null,
       opener: NO_OPENER,
     }),
@@ -414,7 +405,6 @@ test('cancelling a pending bind releases the loopback port', async () => {
     port: await freePort(),
     enabled: () => true,
     token: () => TOKEN,
-    signedIn: () => true,
     target: () => null,
     opener: NO_OPENER,
   }
@@ -1494,18 +1484,7 @@ test('trustedTailscaleUser allows tokenless Tailscale POSTs only when every secu
     ).status,
   ).toBe(401)
 
-  // 7. Still enforces signedIn() for trusted-Tailscale-user requests.
-  harness.signedIn = false
-  const signedOut = await sendRaw(
-    'POST',
-    { host: `${selfHost}:${harness.port}`, 'tailscale-user-login': 'alice@example.com' },
-    listBody,
-  )
-  expect(signedOut.status).toBe(401)
-  expect(JSON.parse(signedOut.raw).error.message).toBe('Sign in to Gui to use its tools.')
-  harness.signedIn = true
-
-  // 8. Still enforces remoteRequest boundaries (blocks loopback gui_open_url and foreign tailnets).
+  // 7. Still enforces remoteRequest boundaries (blocks loopback gui_open_url and foreign tailnets).
   const loopback = await sendRaw(
     'POST',
     { host: `${selfHost}:${harness.port}`, 'tailscale-user-login': 'alice@example.com' },

@@ -37,7 +37,6 @@ mock.module('electron', () => ({
     },
   },
 }))
-mock.module('../../src/main/account', () => ({ mustSignIn: () => false }))
 mock.module('../../src/main/prefs', () => ({
   getPrefs: () => prefs,
   setPrefs: (patch: Partial<typeof prefs>) => Object.assign(prefs, patch),

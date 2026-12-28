@@ -140,7 +140,6 @@ async function served() {
     port,
     enabled: () => true,
     token: () => TOKEN,
-    signedIn: () => true,
     target: () => target,
     opener: { list: async () => [], open: () => Promise.reject(new Error('nothing to open')) },
   })

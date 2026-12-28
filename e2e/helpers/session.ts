@@ -646,13 +646,11 @@ function launchEnv(extra: Record<string, string>): Record<string, string> {
   }
   // Either would stop Electron from behaving like the app a user launches.
   for (const key of ['ELECTRON_RUN_AS_NODE', 'NODE_OPTIONS']) delete env[key]
-  // Windows show without taking the keyboard from the app the user is in. Most specs aren't
-  // about the Gui account, so it isn't asked for unless a spec sets GUI_ACCOUNT_REQUIRED=1.
+  // Windows show without taking the keyboard from the app the user is in.
   return {
     ...env,
     NEXT_TELEMETRY_DISABLED: '1',
     GUI_E2E_BACKGROUND: '1',
-    GUI_ACCOUNT_REQUIRED: '0',
     // Not every installed agent's CLI started after launch (src/main/index.ts AGENT_SWEEP).
     GUI_AGENT_SWEEP: '0',
     ...extra,
